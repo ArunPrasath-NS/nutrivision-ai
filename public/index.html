@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriVision AI – Intelligent Nutrition Analyzer for Fitness Optimization</title>
+  <meta name="description" content="NutriVision AI analyzes food nutrition, tracks calories, plans meals, and helps you achieve your fitness goals with intelligent insights." />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- SheetJS for Excel Import -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥗</text></svg>" />
+</head>
+<body>
+  <!-- Background Glow -->
+  <div class="bg-glow">
+    <div class="orb"></div>
+    <div class="orb"></div>
+    <div class="orb"></div>
+  </div>
+
+  <!-- ═══════════ NAVBAR ═══════════ -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="#" class="logo">
+        <div class="logo-icon">🥗</div>
+        NutriVision <span style="font-weight:400;color:var(--accent-green)">AI</span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#analyzer">Analyzer</a></li>
+        <li><a href="#planner">Meal Plan</a></li>
+        <li><a href="#dashboard">Dashboard</a></li>
+        <li><a href="#calculator">Calculator</a></li>
+        <li><a href="#database">Foods</a></li>
+        <li><a href="#tips">Tips</a></li>
+      </ul>
+      <a href="#analyzer" class="btn btn-primary nav-cta">Get Started</a>
+      <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ═══════════ HERO ═══════════ -->
+  <section class="hero" id="hero">
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-badge"><span class="pulse-dot"></span> AI-Powered Nutrition Intelligence</div>
+        <h1>Fuel Smarter with <span class="gradient-text">NutriVision AI</span></h1>
+        <p class="hero-description">Analyze any food's nutritional profile instantly, plan optimized meals, and track your fitness journey — all powered by intelligent data science.</p>
+        <div class="hero-buttons">
+          <a href="#analyzer" class="btn btn-primary">🔬 Analyze Food</a>
+          <a href="#calculator" class="btn btn-secondary">📐 Calculate TDEE</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><div class="stat-number">55+</div><div class="stat-label">Foods</div></div>
+          <div class="hero-stat"><div class="stat-number">12+</div><div class="stat-label">Nutrients</div></div>
+          <div class="hero-stat"><div class="stat-number">100%</div><div class="stat-label">Free</div></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-visual-inner">
+          <div class="hero-circle"></div>
+          <div class="hero-center-card">
+            <div class="icon-wrap">🧬</div>
+            <h3>AI Analysis</h3>
+            <p>Instant nutrition scan</p>
+          </div>
+          <!-- Floating nutrient badges -->
+          <div class="floating-nutrient">
+            <div class="nutrient-icon">🥩</div>
+            <div><strong>Protein</strong><br/><small style="color:var(--text-muted)">31g</small></div>
+          </div>
+          <div class="floating-nutrient">
+            <div class="nutrient-icon">🌾</div>
+            <div><strong>Carbs</strong><br/><small style="color:var(--text-muted)">45g</small></div>
+          </div>
+          <div class="floating-nutrient">
+            <div class="nutrient-icon">🫒</div>
+            <div><strong>Fats</strong><br/><small style="color:var(--text-muted)">12g</small></div>
+          </div>
+          <div class="floating-nutrient">
+            <div class="nutrient-icon">🔥</div>
+            <div><strong>Calories</strong><br/><small style="color:var(--text-muted)">420 kcal</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ FOOD ANALYZER ═══════════ -->
+  <section class="section" id="analyzer">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2>🔬 <span class="gradient-text">Food Analyzer</span></h2>
+        <p>Select or search a food to get a complete AI-powered nutritional breakdown with health scoring.</p>
+      </div>
+      <div class="analyzer-grid">
+        <div class="reveal">
+          <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📸</div>
+            <h3>Upload Food Image</h3>
+            <p>Drag & drop or click to upload (simulated analysis)</p>
+            <input type="file" id="foodImageInput" accept="image/*" />
+          </div>
+          <div class="food-quick-select">
+            <h4>⚡ Quick Analyze</h4>
+            <div class="quick-foods" id="quickFoods">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+        <div class="results-panel glass-card" id="resultsPanel">
+          <div class="result-food-name" id="resultFoodName"></div>
+          <div class="calorie-highlight" id="calorieHighlight"></div>
+          <div id="healthScoreBar" style="margin-bottom:20px"></div>
+          <h4 style="margin-bottom:14px;font-size:0.95rem;color:var(--text-secondary)">Macronutrients</h4>
+          <div class="macros-grid" id="macrosGrid"></div>
+          <h4 style="margin-bottom:14px;font-size:0.95rem;color:var(--text-secondary)">Micronutrients</h4>
+          <div class="micro-nutrients" id="microNutrients"></div>
+          <div id="recommendations" style="margin-top:20px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ MEAL PLANNER ═══════════ -->
+  <section class="section" id="planner">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2>🍽️ <span class="gradient-text">Meal Planner</span></h2>
+        <p>Plan your daily meals and track your nutritional intake in real-time.</p>
+      </div>
+      <div class="planner-content">
+        <div class="meal-slots reveal" id="mealSlots">
+          <!-- Breakfast -->
+          <div class="meal-slot" data-slot="breakfast">
+            <div class="meal-slot-header">
+              <div class="slot-info">
+                <div class="slot-icon" style="background:rgba(255,183,77,0.15);color:#ffb74d">🌅</div>
+                <div>
+                  <div class="slot-title">Breakfast</div>
+                  <div class="slot-cal" data-slot-cal="breakfast">0 kcal</div>
+                </div>
+              </div>
+              <button class="add-food-btn" data-slot="breakfast" title="Add food">+</button>
+            </div>
+            <div class="meal-slot-body" data-slot-body="breakfast">
+              <div class="empty-slot-msg">No foods added yet</div>
+            </div>
+          </div>
+          <!-- Lunch -->
+          <div class="meal-slot" data-slot="lunch">
+            <div class="meal-slot-header">
+              <div class="slot-info">
+                <div class="slot-icon" style="background:rgba(0,212,170,0.15);color:#00d4aa">☀️</div>
+                <div>
+                  <div class="slot-title">Lunch</div>
+                  <div class="slot-cal" data-slot-cal="lunch">0 kcal</div>
+                </div>
+              </div>
+              <button class="add-food-btn" data-slot="lunch" title="Add food">+</button>
+            </div>
+            <div class="meal-slot-body" data-slot-body="lunch">
+              <div class="empty-slot-msg">No foods added yet</div>
+            </div>
+          </div>
+          <!-- Dinner -->
+          <div class="meal-slot" data-slot="dinner">
+            <div class="meal-slot-header">
+              <div class="slot-info">
+                <div class="slot-icon" style="background:rgba(168,85,247,0.15);color:#a855f7">🌙</div>
+                <div>
+                  <div class="slot-title">Dinner</div>
+                  <div class="slot-cal" data-slot-cal="dinner">0 kcal</div>
+                </div>
+              </div>
+              <button class="add-food-btn" data-slot="dinner" title="Add food">+</button>
+            </div>
+            <div class="meal-slot-body" data-slot-body="dinner">
+              <div class="empty-slot-msg">No foods added yet</div>
+            </div>
+          </div>
+          <!-- Snacks -->
+          <div class="meal-slot" data-slot="snacks">
+            <div class="meal-slot-header">
+              <div class="slot-info">
+                <div class="slot-icon" style="background:rgba(255,107,157,0.15);color:#ff6b9d">🍿</div>
+                <div>
+                  <div class="slot-title">Snacks</div>
+                  <div class="slot-cal" data-slot-cal="snacks">0 kcal</div>
+                </div>
+              </div>
+              <button class="add-food-btn" data-slot="snacks" title="Add food">+</button>
+            </div>
+            <div class="meal-slot-body" data-slot-body="snacks">
+              <div class="empty-slot-msg">No foods added yet</div>
+            </div>
+          </div>
+        </div>
+        <!-- Daily Summary -->
+        <div class="daily-summary glass-card reveal" id="dailySummary">
+          <h3 style="text-align:center;margin-bottom:24px;font-size:1.1rem;">Daily Summary</h3>
+          <div class="summary-calories">
+            <div class="cal-circle">
+              <svg width="160" height="160" viewBox="0 0 160 160">
+                <circle cx="80" cy="80" r="70" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="10"/>
+                <circle id="summaryCalCircle" cx="80" cy="80" r="70" fill="none" stroke="url(#calGrad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="440" stroke-dashoffset="440"/>
+                <defs><linearGradient id="calGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#00d4aa"/><stop offset="100%" stop-color="#00b4d8"/></linearGradient></defs>
+              </svg>
+              <div class="cal-inner">
+                <div class="cal-num" id="summaryCalNum">0</div>
+                <div class="cal-lbl">kcal today</div>
+              </div>
+            </div>
+          </div>
+          <div class="summary-macros">
+            <div class="summary-macro-item">
+              <div class="macro-dot" style="background:#00d4aa"></div>
+              <div class="macro-info">
+                <div class="macro-header"><span>Protein</span><span id="summaryProtein">0g</span></div>
+                <div class="macro-bar"><div class="bar-fill" id="summaryProteinBar" style="width:0%;background:#00d4aa"></div></div>
+              </div>
+            </div>
+            <div class="summary-macro-item">
+              <div class="macro-dot" style="background:#00b4d8"></div>
+              <div class="macro-info">
+                <div class="macro-header"><span>Carbs</span><span id="summaryCarbs">0g</span></div>
+                <div class="macro-bar"><div class="bar-fill" id="summaryCarbsBar" style="width:0%;background:#00b4d8"></div></div>
+              </div>
+            </div>
+            <div class="summary-macro-item">
+              <div class="macro-dot" style="background:#ff8c42"></div>
+              <div class="macro-info">
+                <div class="macro-header"><span>Fat</span><span id="summaryFat">0g</span></div>
+                <div class="macro-bar"><div class="bar-fill" id="summaryFatBar" style="width:0%;background:#ff8c42"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ DASHBOARD ═══════════ -->
+  <section class="section" id="dashboard">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2>📊 <span class="gradient-text">Nutrition Dashboard</span></h2>
+        <p>Visualize your intake with interactive charts and weekly trends.</p>
+      </div>
+      <div class="dashboard-grid">
+        <div class="glass-card chart-card reveal">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Macro Breakdown</div>
+              <div class="chart-subtitle">Today's ratio</div>
+            </div>
+          </div>
+          <canvas id="macroDonutChart" width="300" height="300"></canvas>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#00d4aa"></div>Protein</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#00b4d8"></div>Carbs</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#ff8c42"></div>Fat</div>
+          </div>
+        </div>
+        <div class="glass-card chart-card reveal">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Weekly Calories</div>
+              <div class="chart-subtitle">Last 7 days</div>
+            </div>
+          </div>
+          <canvas id="weeklyBarChart" width="300" height="300"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ CALCULATOR ═══════════ -->
+  <section class="section" id="calculator">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2>📐 <span class="gradient-text">BMI & TDEE Calculator</span></h2>
+        <p>Calculate your Body Mass Index, daily energy needs, and personalized macro targets.</p>
+      </div>
+      <div class="calc-layout">
+        <div class="glass-card reveal">
+          <div class="calc-form" id="calcForm">
+            <div class="form-group">
+              <label>Gender</label>
+              <div class="gender-toggle">
+                <button class="gender-btn active" data-gender="male">♂ Male</button>
+                <button class="gender-btn" data-gender="female">♀ Female</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="calcAge">Age</label>
+                <input type="number" id="calcAge" placeholder="25" min="15" max="80" />
+              </div>
+              <div class="form-group">
+                <label for="calcHeight">Height (cm)</label>
+                <input type="number" id="calcHeight" placeholder="175" min="100" max="250" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="calcWeight">Weight (kg)</label>
+              <input type="number" id="calcWeight" placeholder="70" min="30" max="300" />
+            </div>
+            <div class="form-group">
+              <label for="calcActivity">Activity Level</label>
+              <select id="calcActivity">
+                <option value="sedentary">Sedentary (office job)</option>
+                <option value="light">Lightly Active (1-3 days/week)</option>
+                <option value="moderate" selected>Moderately Active (3-5 days/week)</option>
+                <option value="active">Very Active (6-7 days/week)</option>
+                <option value="veryActive">Athlete (2x/day training)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="calcGoal">Goal</label>
+              <select id="calcGoal">
+                <option value="lose">Lose Weight</option>
+                <option value="maintain" selected>Maintain Weight</option>
+                <option value="gain">Build Muscle</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="calcBtn" style="width:100%;justify-content:center">📊 Calculate</button>
+          </div>
+        </div>
+        <div class="calc-results" id="calcResults">
+          <div class="result-card glass-card" id="bmiResult">
+            <div class="result-value" id="bmiValue">--</div>
+            <div class="result-label">Body Mass Index</div>
+            <div class="result-category" id="bmiCategory"></div>
+          </div>
+          <div class="result-detail-grid">
+            <div class="result-detail glass-card">
+              <div class="detail-value" id="bmrValue">--</div>
+              <div class="detail-label">BMR (kcal/day)</div>
+            </div>
+            <div class="result-detail glass-card">
+              <div class="detail-value" id="tdeeValue">--</div>
+              <div class="detail-label">TDEE (kcal/day)</div>
+            </div>
+            <div class="result-detail glass-card">
+              <div class="detail-value" id="targetCalValue">--</div>
+              <div class="detail-label" id="targetCalLabel">Target Calories</div>
+            </div>
+            <div class="result-detail glass-card">
+              <div class="detail-value" id="idealWeightValue">--</div>
+              <div class="detail-label">Ideal Weight (kg)</div>
+            </div>
+          </div>
+          <div class="glass-card" style="margin-top:20px;padding:24px;">
+            <h4 style="margin-bottom:16px;font-size:0.95rem;color:var(--text-secondary)">Recommended Daily Macros</h4>
+            <div class="summary-macros" id="calcMacros"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ FOOD DATABASE ═══════════ -->
+  <section class="section" id="database">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2>🗄️ <span class="gradient-text">Food Database</span></h2>
+        <p>Browse, search, and add your own foods with detailed nutritional profiles.</p>
+      </div>
+      <div style="display:flex;gap:16px;justify-content:center;margin-bottom:30px;flex-wrap:wrap" class="reveal">
+        <button class="btn btn-primary btn-sm" id="openAddFoodBtn">➕ Add Custom Food</button>
+        <button class="btn btn-secondary btn-sm" id="openCsvImportBtn">📄 Import CSV/Excel</button>
+      </div>
+      <div class="search-bar reveal">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="foodSearch" placeholder="Search foods... (e.g. chicken, banana, rice)" />
+      </div>
+      <div class="food-grid" id="foodGrid">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ FITNESS TIPS ═══════════ -->
+  <section class="section" id="tips">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2>💡 <span class="gradient-text">Fitness & Nutrition Tips</span></h2>
+        <p>Expert-curated advice to optimize your nutrition and performance.</p>
+      </div>
+      <div class="tips-grid" id="tipsGrid">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ FOOTER ═══════════ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <div class="logo">
+            <div class="logo-icon" style="width:32px;height:32px;font-size:1rem;border-radius:6px;background:var(--accent-gradient);display:flex;align-items:center;justify-content:center;">🥗</div>
+            NutriVision <span style="font-weight:400;color:var(--accent-green)">AI</span>
+          </div>
+          <p>Your AI-powered nutrition companion for smarter eating and better fitness outcomes.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Features</h4>
+          <ul>
+            <li><a href="#analyzer">Food Analyzer</a></li>
+            <li><a href="#planner">Meal Planner</a></li>
+            <li><a href="#dashboard">Dashboard</a></li>
+            <li><a href="#calculator">BMI Calculator</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="#database">Food Database</a></li>
+            <li><a href="#tips">Fitness Tips</a></li>
+            <li><a href="#">API Docs</a></li>
+            <li><a href="#">Blog</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Connect</h4>
+          <ul>
+            <li><a href="#">GitHub</a></li>
+            <li><a href="#">Twitter</a></li>
+            <li><a href="#">Discord</a></li>
+            <li><a href="#">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 NutriVision AI. Built for fitness enthusiasts.</span>
+        <div class="footer-social">
+          <a href="#" aria-label="GitHub">⊛</a>
+          <a href="#" aria-label="Twitter">✕</a>
+          <a href="#" aria-label="Blog">✎</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═══════════ MODAL: Add Food to Meal ═══════════ -->
+  <div class="modal-overlay" id="addFoodModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add Food to <span id="modalSlotName">Breakfast</span></h3>
+        <button class="modal-close" id="modalClose">×</button>
+      </div>
+      <input type="text" class="modal-search" id="modalFoodSearch" placeholder="Search foods..." />
+      <div class="modal-food-list" id="modalFoodList">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ MODAL: Add Custom Food ═══════════ -->
+  <div class="modal-overlay" id="customFoodModal">
+    <div class="modal" style="max-width:560px">
+      <div class="modal-header">
+        <h3>➕ Add Custom Food</h3>
+        <button class="modal-close" id="customFoodClose">×</button>
+      </div>
+      <form id="customFoodForm" style="display:flex;flex-direction:column;gap:18px">
+        <div class="form-group">
+          <label for="cfName">Food Name *</label>
+          <input type="text" id="cfName" placeholder="e.g. Homemade Granola" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cfEmoji">Emoji</label>
+            <input type="text" id="cfEmoji" placeholder="🍽️" maxlength="4" />
+          </div>
+          <div class="form-group">
+            <label for="cfCategory">Category</label>
+            <select id="cfCategory">
+              <option value="Custom">Custom</option>
+              <option value="Protein">Protein</option>
+              <option value="Grains">Grains</option>
+              <option value="Fruits">Fruits</option>
+              <option value="Vegetables">Vegetables</option>
+              <option value="Nuts">Nuts & Seeds</option>
+              <option value="Dairy">Dairy</option>
+              <option value="Legumes">Legumes</option>
+              <option value="Beverages">Beverages</option>
+              <option value="Fats">Fats</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="cfServing">Serving Size</label>
+          <input type="text" id="cfServing" placeholder="100g" />
+        </div>
+        <h4 style="font-size:0.9rem;color:var(--accent-green);margin-top:4px">Macronutrients *</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cfCalories">Calories (kcal)</label>
+            <input type="number" id="cfCalories" placeholder="0" min="0" step="0.1" required />
+          </div>
+          <div class="form-group">
+            <label for="cfProtein">Protein (g)</label>
+            <input type="number" id="cfProtein" placeholder="0" min="0" step="0.1" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cfCarbs">Carbs (g)</label>
+            <input type="number" id="cfCarbs" placeholder="0" min="0" step="0.1" required />
+          </div>
+          <div class="form-group">
+            <label for="cfFat">Fat (g)</label>
+            <input type="number" id="cfFat" placeholder="0" min="0" step="0.1" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cfFiber">Fiber (g)</label>
+            <input type="number" id="cfFiber" placeholder="0" min="0" step="0.1" />
+          </div>
+          <div class="form-group">
+            <label for="cfSodium">Sodium (mg)</label>
+            <input type="number" id="cfSodium" placeholder="0" min="0" step="0.1" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">💾 Save Food</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════════ MODAL: CSV/Excel Import ═══════════ -->
+  <div class="modal-overlay" id="csvImportModal">
+    <div class="modal" style="max-width:600px">
+      <div class="modal-header">
+        <h3>📄 Import Foods (CSV or Excel)</h3>
+        <button class="modal-close" id="csvImportClose">×</button>
+      </div>
+      <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:16px">
+        Paste CSV data below, or upload a .csv / .xlsx file. Required columns: <strong style="color:var(--accent-green)">name, calories</strong>. 
+        Optional: protein, carbs, fat, fiber, category, serving.
+      </p>
+      <div style="background:var(--bg-glass);border:1px solid var(--bg-glass-border);border-radius:var(--radius-sm);padding:12px 16px;margin-bottom:16px;font-size:0.78rem;color:var(--text-muted);font-family:monospace;white-space:pre;overflow-x:auto">name,calories,protein,carbs,fat
+Homemade Granola,450,10,65,18
+Protein Smoothie,280,30,25,8</div>
+      <textarea id="csvTextarea" rows="8" style="width:100%;padding:14px;background:var(--bg-glass);border:1.5px solid var(--bg-glass-border);border-radius:var(--radius-md);color:var(--text-primary);font-family:var(--font-body);font-size:0.9rem;outline:none;resize:vertical" placeholder="Paste your CSV data here..."></textarea>
+      <div style="margin-top:8px;margin-bottom:16px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.85rem;color:var(--text-secondary)">
+          <span>Or upload file (.csv, .xlsx, .xls):</span>
+          <input type="file" id="csvFileInput" accept=".csv, .xlsx, .xls" style="font-size:0.85rem" />
+        </label>
+      </div>
+      <div id="csvImportStatus" style="display:none;margin-bottom:14px;padding:12px 16px;border-radius:var(--radius-sm);font-size:0.85rem"></div>
+      <button class="btn btn-primary" id="csvImportBtn" style="width:100%;justify-content:center">📥 Import Foods</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+

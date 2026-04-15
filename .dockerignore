@@ -1,0 +1,11 @@
+__pycache__
+*.pyc
+backend/.env
+.git
+node_modules
+data/
+test_foods.xlsx
+package.json
+package-lock.json
+server.js
+*.md
